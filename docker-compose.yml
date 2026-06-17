@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  rag-api:
+    build: .
+    container_name: rag_qa_system
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./embeddings:/app/embeddings
+      - ./indexes:/app/indexes
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYTHONDONTWRITEBYTECODE=1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+# Optional: Add other services
+# redis:
+#   image: redis:7-alpine
+#   container_name: rag_redis
+#   ports:
+#     - "6379:6379"
+
+# postgresql:
+#   image: postgres:15
+#   container_name: rag_postgres
+#   environment:
+#     POSTGRES_PASSWORD: password
+#   ports:
+#     - "5432:5432"
+#   volumes:
+#     - postgres_data:/var/lib/postgresql/data
+
+# volumes:
+#   postgres_data:
